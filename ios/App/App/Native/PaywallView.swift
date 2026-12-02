@@ -75,6 +75,14 @@ struct PaywallView: View {
         }
     }
 
+    /// Same pre-compute treatment as subscriptionTermsText:
+    /// no `??`/`+` chains across the optional product inside
+    /// a Text() for the type checker to choke on.
+    private var subscribeButtonText: String {
+        let price = subs.product?.displayPrice ?? "$12"
+        return "Subscribe — \(price)/month"
+    }
+
     private var subscribeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
@@ -87,7 +95,7 @@ struct PaywallView: View {
                 HStack {
                     Spacer()
                     if subs.isBusy || isConfirming { ProgressView() }
-                    Text("Subscribe — " + (subs.product?.displayPrice ?? "$12") + "/month")
+                    Text(subscribeButtonText)
                         .fontWeight(.semibold)
                     Spacer()
                 }
@@ -134,9 +142,19 @@ struct PaywallView: View {
     /// loaded; the settled words are the fallback. The Terms link
     /// is Apple's standard EULA; the privacy policy is the
     /// tracker's own page — the same one the website links.
+    /// The terms sentence, pre-computed in plain statements:
+    /// building it inline inside Text() chained `??` and `+`
+    /// across the optional product and the Swift type checker
+    /// timed out on it (Archive failure, 2026-12-02).
+    private var subscriptionTermsText: String {
+        let name = subs.product?.displayName ?? "What'd I Make? Premium"
+        let price = subs.product?.displayPrice ?? "$12"
+        return "\(name) — \(price) per month, auto-renewing. It renews every month until you cancel."
+    }
+
     private var legalLinks: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text((subs.product?.displayName ?? "What'd I Make? Premium") + " — " + (subs.product?.displayPrice ?? "$12") + " per month, auto-renewing. It renews every month until you cancel.")
+            Text(subscriptionTermsText)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             HStack(spacing: 16) {
