@@ -18,6 +18,7 @@ struct PaywallView: View {
     @StateObject private var subs = SubscriptionStore()
     @State private var isConfirming = false
     @State private var note: String?
+    @State private var showDeleteAccount = false
 
     var body: some View {
         ScrollView {
@@ -30,11 +31,15 @@ struct PaywallView: View {
                 }
                 statusSection
                 subscribeSection
+                legalLinks
                 checkAgainRow
                 signOutRow
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sheet(isPresented: $showDeleteAccount) {
+            DeleteAccountView()
         }
         .task {
             subs.onVerifiedTransaction = { jws in
@@ -120,6 +125,28 @@ struct PaywallView: View {
         }
     }
 
+    // MARK: - Subscription terms + legal links (App Review 3.1.2)
+
+    /// Guideline 3.1.2(c): the purchase flow itself must carry the
+    /// subscription's title, length and price, plus FUNCTIONAL
+    /// links to the Terms of Use (EULA) and the privacy policy.
+    /// Title and price come from the StoreKit product when it has
+    /// loaded; the settled words are the fallback. The Terms link
+    /// is Apple's standard EULA; the privacy policy is the
+    /// tracker's own page — the same one the website links.
+    private var legalLinks: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text((subs.product?.displayName ?? "What'd I Make? Premium") + " — " + (subs.product?.displayPrice ?? "$12") + " per month, auto-renewing. It renews every month until you cancel.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 16) {
+                Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                Link("Privacy Policy", destination: URL(string: "https://whatdimake.com/privacy.html")!)
+            }
+            .font(.footnote)
+        }
+    }
+
     private var checkAgainRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
@@ -135,10 +162,22 @@ struct PaywallView: View {
     }
 
     private var signOutRow: some View {
-        Button(role: .destructive) {
-            Task { await session.signOut() }
-        } label: {
-            Text("Sign out")
+        VStack(alignment: .leading, spacing: 10) {
+            Button(role: .destructive) {
+                Task { await session.signOut() }
+            } label: {
+                Text("Sign out")
+            }
+            // Account deletion lives on the paywall too (Guideline
+            // 5.1.1(v)): an expired account sits on THIS screen, so
+            // the delete door has to be reachable from here, not
+            // only from inside the app it can't open right now.
+            Button(role: .destructive) {
+                showDeleteAccount = true
+            } label: {
+                Text("Delete my account")
+                    .font(.footnote)
+            }
         }
     }
 
