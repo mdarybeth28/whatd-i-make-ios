@@ -15,7 +15,7 @@ struct SignInView: View {
             Section {
                 Text("\u{1F4B5} Know what you actually made.")
                     .font(.headline)
-                Text("What'd I Make? keeps your products, videos, sales and costs from all your shops in one place \u2014 and shows your real profit.")
+                Text("What'd I Make? keeps your products, videos, sales and costs from all your shops in one place — and shows your real profit.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text("7 days free, no card needed. Then " + StoreConfig.priceDisplay + ". No ads, ever.")
@@ -82,7 +82,7 @@ struct SignInView: View {
 
 /// A password box with a little eye at the right end: tap it to
 /// see what you typed, tap again to hide it. The testers asked
-/// for this \u2014 mistyped passwords are the top reason a sign-in
+/// for this — mistyped passwords are the top reason a sign-in
 /// fails.
 struct PasswordField: View {
     let placeholder: String
